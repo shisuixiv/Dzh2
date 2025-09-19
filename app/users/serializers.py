@@ -2,6 +2,7 @@ from rest_framework import serializers
 from app.users.models import User
 from django.core.mail import send_mail
 from django.conf import settings
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
@@ -42,3 +43,14 @@ class RegisterSerializer(serializers.ModelSerializer):
         )
         
         return user
+
+class MyTokenObtainPairSerializer(TokenObtainPairSerializer):
+    def validate(self, attrs):
+        data = super().validate(attrs)
+        # Дополнительно можно добавить поля, которые вернутся вместе с токеном
+        data.update({
+            "email": self.user.email,
+            "first_name": self.user.first_name,
+            "last_name": self.user.last_name,
+        })
+        return data
